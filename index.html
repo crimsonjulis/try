@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Universe of Us 🪐</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Exo+2:wght@300;600&family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --space-black: #050505;
+            --star-white: #ffffff;
+            --cosmic-blue: #4cc9f0;
+            --love-red: #ff0055;
+            --alert-red: #ff3333;
+            --success-green: #33ff99;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            height: 100vh;
+            background-color: var(--space-black);
+            overflow: hidden;
+            font-family: 'Exo 2', sans-serif;
+            color: white;
+            user-select: none;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 2s ease;
+        }
+
+        #starfield { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+
+        .ui-layer {
+            position: absolute; z-index: 10;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            text-align: center;
+            width: 100%; height: 100%;
+            transition: opacity 1s;
+            pointer-events: none;
+        }
+        .ui-layer > * { pointer-events: auto; }
+
+        .hidden { display: none !important; opacity: 0; }
+        .visible-flex { display: flex !important; opacity: 1; }
+
+        /* --- SCREEN 1: PASSCODE --- */
+        .passcode-container {
+            background: rgba(0, 0, 0, 0.6); padding: 40px; border-radius: 20px;
+            border: 1px solid rgba(76, 201, 240, 0.3); box-shadow: 0 0 30px rgba(76, 201, 240, 0.1);
+            backdrop-filter: blur(10px); transition: all 0.3s;
+        }
+        .inputs { display: flex; gap: 10px; margin: 20px 0; }
+        .pin-box {
+            width: 40px; height: 50px; background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--cosmic-blue); color: var(--cosmic-blue);
+            font-size: 1.5rem; text-align: center; border-radius: 5px; outline: none;
+            font-family: 'Exo 2', sans-serif; transition: all 0.3s;
+        }
+        .pin-box:focus { box-shadow: 0 0 15px var(--cosmic-blue); background: rgba(76, 201, 240, 0.1); }
+        .status-msg { margin-top: 10px; font-weight: 600; color: var(--cosmic-blue); letter-spacing: 2px; }
+        .shake { animation: shake 0.4s; border-color: var(--alert-red) !important; color: var(--alert-red) !important; }
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-10px);} 75% {transform: translateX(10px);} }
+
+        /* --- SCREEN 2: STORY --- */
+        .cinematic-text {
+            font-family: 'Cinzel', serif; font-size: 2rem; opacity: 0; transform: translateY(20px);
+            transition: all 1.5s cubic-bezier(0.19, 1, 0.22, 1);
+            text-shadow: 0 0 20px rgba(255,255,255,0.5); max-width: 80%;
+        }
+        .cinematic-text.visible { opacity: 1; transform: translateY(0); }
+        .cinematic-text.blur-out { opacity: 0; filter: blur(10px); transform: scale(1.1); }
+        .sub-text { font-size: 1rem; color: #aaa; margin-top: 15px; opacity: 0; transition: opacity 1s 0.5s; }
+        .sub-text.visible { opacity: 1; }
+        .warp-btn {
+            margin-top: 50px; padding: 15px 40px; background: transparent; border: 1px solid rgba(255,255,255,0.3);
+            color: white; font-family: 'Exo 2', sans-serif; text-transform: uppercase; letter-spacing: 4px;
+            cursor: pointer; transition: all 0.3s; opacity: 0; pointer-events: none;
+        }
+        .warp-btn.visible { opacity: 1; pointer-events: auto; }
+        .warp-btn:hover { background: rgba(255,255,255,0.1); border-color: white; box-shadow: 0 0 20px rgba(255,255,255,0.2); }
+
+        /* --- SCREEN 3: FINAL QUESTION --- */
+        .heart-shape {
+            font-size: 100px; animation: heartbeat 1.5s infinite;
+            filter: drop-shadow(0 0 50px var(--love-red)); margin-bottom: 20px;
+        }
+        .buttons-container {
+            display: flex; gap: 150px; align-items: center; justify-content: center;
+            margin-top: 50px; position: relative; height: 100px;
+        }
+        .yes-btn {
+            background: var(--love-red); color: white; border: none; padding: 15px 50px;
+            font-size: 1.2rem; letter-spacing: 2px; cursor: pointer;
+            box-shadow: 0 0 30px var(--love-red); border-radius: 5px; z-index: 20; min-width: 150px;
+            transition: all 0.3s;
+        }
+        .no-btn {
+            background: transparent; border: 1px solid #555; color: #888; padding: 15px 30px;
+            font-size: 1rem; letter-spacing: 2px; cursor: pointer; border-radius: 5px; z-index: 10;
+            transition: all 0.3s;
+        }
+
+        /* --- SCREEN 4: INTERACTIVE ORBS --- */
+        .final-hud-container {
+            border: 2px solid rgba(255, 0, 85, 0.5); padding: 40px; background: rgba(20, 0, 10, 0.6);
+            backdrop-filter: blur(8px); border-radius: 20px; box-shadow: 0 0 50px rgba(255, 0, 85, 0.3);
+            animation: pulse-border 3s infinite; position: relative; z-index: 50; pointer-events: none;
+        }
+        .supernova-text { font-size: 3rem; color: #fff; text-shadow: 0 0 30px var(--love-red); margin-bottom: 10px; font-family: 'Cinzel', serif; letter-spacing: 5px; }
+        
+        .memory-orb {
+            position: absolute; width: 60px; height: 60px;
+            background: rgba(255,255,255,0.1); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 30px; cursor: pointer;
+            box-shadow: 0 0 15px rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: transform 0.2s;
+            animation: float 6s infinite ease-in-out;
+            z-index: 200; pointer-events: auto;
+        }
+        .memory-orb:hover { transform: scale(1.2); box-shadow: 0 0 25px var(--love-red); background: rgba(255, 0, 85, 0.2); border-color: var(--love-red); }
+        
+        /* MASSIVE EFFECTS */
+        .kiss-mark { position: absolute; font-size: 5rem; pointer-events: none; animation: popFade 1s forwards; z-index: 300; filter: drop-shadow(0 0 20px red); }
+        .promise-toast { 
+            position: absolute; bottom: 15%; background: rgba(0,0,0,0.8); border: 1px solid var(--success-green); 
+            color: var(--success-green); padding: 15px 30px; font-size: 1.2rem; font-family: 'Share Tech Mono', monospace;
+            animation: slideUp 2s forwards; pointer-events: none; z-index: 300; box-shadow: 0 0 20px var(--success-green);
+        }
+        .particle-emoji { position: absolute; pointer-events: none; z-index: 300; }
+        
+        @keyframes heartbeat { 0%, 100% {transform: scale(1);} 50% {transform: scale(1.1);} }
+        @keyframes pulse-border { 0%, 100% {box-shadow: 0 0 20px rgba(255, 0, 85, 0.3);} 50% {box-shadow: 0 0 60px rgba(255, 0, 85, 0.6);} }
+        @keyframes float { 0%, 100% {transform: translateY(0);} 50% {transform: translateY(-15px);} }
+        @keyframes popFade { 0% {transform: scale(0) rotate(-20deg); opacity: 0;} 50% {transform: scale(1.5) rotate(0deg); opacity: 1;} 100% {transform: scale(1.2) rotate(20deg); opacity: 0;} }
+        @keyframes slideUp { 0% {opacity: 0; transform: translateY(20px);} 10% {opacity: 1; transform: translateY(0);} 90% {opacity: 1;} 100% {opacity: 0;} }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="starfield"></canvas>
+
+    <div class="ui-layer" id="screen-passcode">
+        <div class="passcode-container" id="pass-box">
+            <div style="letter-spacing: 3px; margin-bottom: 20px;">SECURITY CHECK</div>
+            <div class="inputs">
+                <input type="text" class="pin-box" maxlength="1" oninput="moveFocus(this, 0)">
+                <input type="text" class="pin-box" maxlength="1" oninput="moveFocus(this, 1)">
+                <input type="text" class="pin-box" maxlength="1" oninput="moveFocus(this, 2)">
+                <input type="text" class="pin-box" maxlength="1" oninput="moveFocus(this, 3)">
+                <input type="text" class="pin-box" maxlength="1" oninput="moveFocus(this, 4)">
+                <input type="text" class="pin-box" maxlength="1" oninput="checkCode()">
+            </div>
+            <div class="status-msg" id="msg-area">ENTER 6-DIGIT ID</div>
+        </div>
+    </div>
+
+    <div class="ui-layer hidden" id="screen-story">
+        <div class="cinematic-text" id="main-text"></div>
+        <div class="sub-text" id="sub-text"></div>
+        <button class="warp-btn" id="action-btn" onclick="nextScene()">INITIALIZE</button>
+    </div>
+
+    <div class="ui-layer hidden" id="screen-final">
+        <div id="final-content">
+            <div class="heart-shape" id="final-heart">❤️</div>
+            <div class="cinematic-text visible" id="final-question" style="font-size: 1.8rem;">
+                Will you be my<br>Cosmic Valentine??
+            </div>
+            
+            <div class="buttons-container" id="btn-container">
+                <button class="yes-btn" id="yes-btn" onclick="acceptLove()">YES</button>
+                <button class="no-btn" id="no-btn" onclick="denyLove()">NO</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // --- PASSCODE LOGIC ---
+        const CORRECT_CODE = "831224";
+        let attempts = 0;
+        const inputs = document.querySelectorAll('.pin-box');
+        const msgArea = document.getElementById('msg-area');
+        const passBox = document.getElementById('pass-box');
+        const audio = document.getElementById('bg-music');
+
+        function moveFocus(elem, index) {
+            if (elem.value.length >= 1) if(index < 5) inputs[index + 1].focus();
+        }
+
+        function checkCode() {
+            let code = ""; inputs.forEach(input => code += input.value);
+            if(code.length < 6) return; 
+
+            if (code === CORRECT_CODE) {
+                msgArea.style.color = "var(--success-green)"; msgArea.innerText = "ACCESS GRANTED";
+                passBox.style.borderColor = "var(--success-green)"; inputs.forEach(i => i.style.borderColor = "var(--success-green)");
+                if(audio.paused) { audio.volume = 0.5; audio.play(); }
+                setTimeout(() => {
+                    document.getElementById('screen-passcode').classList.add('hidden');
+                    document.getElementById('screen-story').classList.remove('hidden');
+                    document.getElementById('screen-story').classList.add('visible-flex');
+                    loadScene(0); 
+                }, 1000);
+            } else {
+                attempts++;
+                msgArea.classList.add('error-text');
+                passBox.classList.add('shake');
+                inputs.forEach(input => { input.value = ""; input.classList.add('shake'); });
+                inputs[0].focus();
+                
+                setTimeout(() => { passBox.classList.remove('shake'); inputs.forEach(i => i.classList.remove('shake')); }, 500);
+
+                // --- IMPROVED HINT LOGIC ---
+                if (attempts >= 4) {
+                    msgArea.innerText = "HINT: 8 3 _ _ _ _";
+                } else if (attempts >= 3) {
+                    msgArea.innerText = "HINT: 8 _ _ _ _ _";
+                } else {
+                    msgArea.innerText = `ACCESS DENIED (${attempts})`;
+                }
+            }
+        }
+
+        // --- STORY LOGIC ---
+        const story = [
+            { text: "Space is vast, cold, and chaotic.", sub: "Kind of like life... before I met you.", btn: "BEGIN JOURNEY" },
+            { text: "We've had our collisions. We've had our distance.", sub: "1340km of void between us.", btn: "WARP SPEED >" },
+            { text: "But in physics, Gravity is the weakest force...", sub: "Yet it is the only one that holds the universe together.", btn: "TRAVEL CLOSER >" },
+            { text: "No matter the chaos, no matter the past...", sub: "My gravity always pulls me back to you.", btn: "ENTER HORIZON" }
+        ];
+        let sceneIndex = 0;
+        const mainText = document.getElementById('main-text');
+        const subText = document.getElementById('sub-text');
+        const actionBtn = document.getElementById('action-btn');
+
+        function loadScene(index) {
+            mainText.classList.remove('visible', 'blur-out'); subText.classList.remove('visible'); actionBtn.classList.remove('visible');
+            setTimeout(() => {
+                mainText.innerHTML = story[index].text; subText.innerHTML = story[index].sub; actionBtn.innerText = story[index].btn;
+                mainText.classList.add('visible');
+                setTimeout(() => subText.classList.add('visible'), 800);
+                setTimeout(() => actionBtn.classList.add('visible'), 1500);
+            }, 500);
+        }
+
+        function nextScene() {
+            triggerWarp(50); mainText.classList.add('blur-out'); subText.classList.remove('visible'); actionBtn.classList.remove('visible');
+            setTimeout(() => {
+                sceneIndex++;
+                if(sceneIndex < story.length) loadScene(sceneIndex); else showFinal();
+            }, 1500);
+        }
+
+        // --- FINAL LOGIC ---
+        let yesScale = 1;
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const finalContent = document.getElementById('final-content');
+
+        function showFinal() {
+            document.getElementById('screen-story').classList.add('hidden');
+            document.getElementById('screen-final').classList.remove('hidden');
+            document.getElementById('screen-final').classList.add('visible-flex');
+            stars.forEach(star => star.color = '#ff85a2');
+        }
+
+        function denyLove() {
+            yesScale += 0.4; yesBtn.style.transform = `scale(${yesScale})`;
+            const randomX = (Math.random() - 0.5) * 50; const randomY = (Math.random() - 0.5) * 50;
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+        }
+
+        function acceptLove() {
+            finalContent.innerHTML = `
+                <div class="final-hud-container">
+                    <div class="supernova-text">ORBIT LOCKED</div>
+                    <div style="font-size: 1.2rem; margin-bottom: 10px;">I AM YOURS. FOREVER. ❤️</div>
+                    <div style="font-size: 0.8rem; color: #aaa; margin-top: 10px;">(Tap the floating memories)</div>
+                </div>
+            `;
+            triggerWarp(100); 
+            document.body.style.background = "radial-gradient(circle at center, #590022, #000000)";
+            stars.forEach(star => star.color = '#ff0055');
+            if(audio) audio.volume = 1.0;
+            spawnInteractiveMemories();
+        }
+
+        // --- INTERACTIVE MEMORY SYSTEM ---
+        const memories = [
+            { icon: '🌹', type: 'rose' }, { icon: '💋', type: 'kiss' },
+            { icon: '🧸', type: 'teddy' }, { icon: '🤞', type: 'promise' },
+            { icon: '🫂', type: 'hug' }, { icon: '🍫', type: 'choco' },
+            { icon: '💍', type: 'propose' }
+        ];
+
+        function spawnInteractiveMemories() {
+            const container = document.getElementById('screen-final');
+            const radius = 220; 
+
+            memories.forEach((mem, index) => {
+                const el = document.createElement('div');
+                el.classList.add('memory-orb');
+                el.innerText = mem.icon;
+                const angle = (index / memories.length) * Math.PI * 2;
+                const x = Math.cos(angle) * radius; const y = Math.sin(angle) * radius;
+                el.style.left = `calc(50% + ${x}px)`; el.style.top = `calc(50% + ${y}px)`;
+                el.style.transform = 'translate(-50%, -50%) scale(0)';
+                el.style.animationDelay = `${index * 0.2}s`; 
+
+                setTimeout(() => {
+                    el.style.transition = "transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)";
+                    el.style.transform = 'translate(-50%, -50%) scale(1)';
+                }, index * 200 + 500);
+
+                el.onclick = (e) => { e.stopPropagation(); triggerMemoryEffect(mem.type, e.clientX, e.clientY, el); };
+                container.appendChild(el);
+            });
+        }
+
+        function triggerMemoryEffect(type, x, y, el) {
+            el.style.transform = 'translate(-50%, -50%) scale(1.4)';
+            setTimeout(() => el.style.transform = 'translate(-50%, -50%) scale(1)', 200);
+
+            // HUGE EXPLOSIONS
+            if(type === 'rose') spawnParticles(x, y, '🌹');
+            if(type === 'kiss') { createKissMark(x, y); spawnParticles(x, y, '❤️'); }
+            if(type === 'teddy') { el.style.animation = 'shake 0.5s'; setTimeout(()=>el.style.animation='float 6s infinite', 500); spawnParticles(x, y, '🧸'); }
+            if(type === 'hug') { createRing(x, y); }
+            if(type === 'promise') showToast("PROMISE_VERIFIED: FOREVER");
+            if(type === 'choco') spawnParticles(x, y, '🍫');
+            if(type === 'propose') spawnParticles(x, y, '✨');
+        }
+
+        // --- MASSIVE EFFECTS ---
+        function spawnParticles(x, y, emoji) {
+            const count = 40; // INCREASED PARTICLE COUNT
+            for(let i=0; i<count; i++) {
+                const p = document.createElement('div');
+                p.innerText = emoji; p.className = 'particle-emoji';
+                p.style.left = x + 'px'; p.style.top = y + 'px';
+                p.style.fontSize = (Math.random() * 2 + 1) + 'rem'; // Variable Size
+                document.body.appendChild(p);
+                
+                // MASSIVE SPREAD (Half Screen)
+                const spread = Math.min(window.innerWidth, window.innerHeight) * 0.5;
+                const destX = (Math.random() - 0.5) * spread;
+                const destY = (Math.random() - 0.5) * spread;
+                
+                p.animate([
+                    { transform: 'translate(0,0) scale(1)', opacity: 1 },
+                    { transform: `translate(${destX}px, ${destY}px) scale(0)`, opacity: 0 }
+                ], { duration: Math.random() * 1000 + 1000, easing: 'cubic-bezier(0, .9, .57, 1)' });
+                
+                setTimeout(() => p.remove(), 2000);
+            }
+        }
+
+        function createKissMark(x, y) {
+            const k = document.createElement('div');
+            k.innerText = '💋'; k.className = 'kiss-mark';
+            k.style.left = x + 'px'; k.style.top = y + 'px';
+            document.body.appendChild(k);
+            setTimeout(() => k.remove(), 1000);
+        }
+
+        function createRing(x, y) {
+            const r = document.createElement('div');
+            r.style.position = 'absolute'; r.style.left = x+'px'; r.style.top = y+'px';
+            r.style.width = '10px'; r.style.height = '10px';
+            r.style.border = '5px solid white'; r.style.borderRadius = '50%';
+            r.style.transform = 'translate(-50%, -50%)'; r.style.zIndex = '300'; r.style.pointerEvents = 'none';
+            document.body.appendChild(r);
+            r.animate([
+                { width: '10px', height: '10px', opacity: 1, borderWidth: '10px' },
+                { width: '500px', height: '500px', opacity: 0, borderWidth: '0px' } // MASSIVE RING
+            ], { duration: 1000, easing: 'ease-out' });
+            setTimeout(() => r.remove(), 1000);
+        }
+
+        function showToast(text) {
+            const t = document.createElement('div');
+            t.className = 'promise-toast'; t.innerText = text;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 2500);
+        }
+
+        // --- STARFIELD ---
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let width, height; let stars = []; let warpSpeed = 0;
+        function resize() { width = window.innerWidth; height = window.innerHeight; canvas.width = width; canvas.height = height; }
+        window.addEventListener('resize', resize); resize();
+        class Star {
+            constructor() {
+                this.x = (Math.random() - 0.5) * width * 2; this.y = (Math.random() - 0.5) * height * 2;
+                this.z = Math.random() * width; this.pz = this.z; this.color = "white";
+            }
+            update() {
+                this.z -= (2 + warpSpeed);
+                if (this.z < 1) { this.z = width; this.x = (Math.random() - 0.5) * width * 2; this.y = (Math.random() - 0.5) * height * 2; this.pz = this.z; }
+            }
+            draw() {
+                const sx = (this.x / this.z) * width + width/2; const sy = (this.y / this.z) * height + height/2;
+                const px = (this.x / this.pz) * width + width/2; const py = (this.y / this.pz) * height + height/2;
+                this.pz = this.z;
+                if(sx>0 && sx<width && sy>0 && sy<height) {
+                    const size = (1 - this.z / width) * 4; const opacity = (1 - this.z / width);
+                    ctx.beginPath();
+                    if(warpSpeed > 10) { ctx.strokeStyle = this.color=="white"?`rgba(255,255,255,${opacity})`:this.color; ctx.lineWidth = size; ctx.moveTo(px, py); ctx.lineTo(sx, sy); ctx.stroke(); }
+                    else { ctx.fillStyle = this.color=="white"?`rgba(255,255,255,${opacity})`:this.color; ctx.arc(sx, sy, size, 0, Math.PI*2); ctx.fill(); }
+                }
+            }
+        }
+        function initStars() { for(let i=0; i<800; i++) stars.push(new Star()); }
+        function animate() {
+            ctx.fillStyle = "rgba(5, 5, 5, 0.3)"; ctx.fillRect(0, 0, width, height);
+            stars.forEach(s => { s.update(); s.draw(); });
+            if(warpSpeed > 0) warpSpeed *= 0.95;
+            requestAnimationFrame(animate);
+        }
+        function triggerWarp(speed) { warpSpeed = speed; }
+        initStars(); animate();
+    </script>
+</body>
+</html>
